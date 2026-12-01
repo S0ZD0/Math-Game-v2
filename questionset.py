@@ -3,7 +3,7 @@ import math
 
 def difficulty(level):
     valueLower, valueUpper, lowerBound, upperBound, difficultyMultiplier =  0, 0, 0, 0, 1
-    operatorList, fullExp, operatorUnique = [], '', ''
+    operatorList, trigList, fullExp, operatorUnique = [], [], '', ''
 
     if level.lower() == 'simple':
         difficultyMultiplier = .5
@@ -11,22 +11,27 @@ def difficulty(level):
         valueLower, valueUpper = -20, 20
     elif level.lower() == 'easy':
         difficultyMultiplier = 1
-        operatorList = ['+', '-', '*', '/', '%']
+        operatorList = ['+', '-', '*', '/', '2^', '%']
         valueLower, valueUpper = -40, 40
     elif level.lower() == 'medium':
         difficultyMultiplier = 1.3
-        operatorList = ['+', '-', '*', '/', '^-1', '^(1/2)', '^2', '!', '%', 'abs', 'floor', 'ceil']
+        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/2)', '^2', '!', '%', 'abs', 'floor', 'ceil']
         valueLower, valueUpper = -75, 75
     elif level.lower() == 'hard':
         difficultyMultiplier = 1.5
-        operatorList = ['+', '-', '*', '/', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%', 'log',
-                        'sin', 'cos', 'tan', 'abs', 'floor', 'ceil']
+        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%', 'log',
+                        'trigHard', 'trigHard', 'trigHard', 'abs', 'floor', 'ceil']
+        trigList = ['sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan']
         valueLower, valueUpper = -100, 100
     elif level.lower() == 'extreme':
         difficultyMultiplier = 2
-        operatorList = ['+', '-', '*', '/', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%',
-                        'log', 'ln', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'abs',
-                        'floor', 'ceil', 'Γ', 'e', 'e^']
+        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%',
+                        'log', 'ln', 'trigExtreme', 'trigExtreme', 'trigExtreme', 'trigExtreme',
+                        'abs','floor', 'ceil', 'Γ', 'e', 'e^']
+        trigList = ['sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan',
+                    'cot', 'sec', 'csc', 'arccot', 'arcsec', 'arccsc',
+                    'sinh', 'cosh', 'tanh', 'arcsinh', 'arccosh', 'arctanh',
+                    'coth', 'sech', 'csch', 'arccoth', 'arcsech', 'arccsch']
         valueLower, valueUpper = -250, 250
     elif level.lower() == 'bonus':
         operatorList = ['Σ', 'Π', 'f(x)']
@@ -34,8 +39,8 @@ def difficulty(level):
     elif level.lower() == 'end':
         print('**END**')
         raise SystemExit
-    elif level.lower() == 'test    ':
-        raise NotImplementedError('difficulty \'test    \' is featureless.')
+    elif level.lower() == 'test':
+        raise NotImplementedError('difficulty \'test\' is featureless.')
     else:
         raise NotImplementedError(f'\'{level}\' is an invalid difficulty.')
 
@@ -121,12 +126,12 @@ def difficulty(level):
 
             if level.lower() == 'easy':
                 while answer > 400:
-                    answer = value1 * value2
                     value1, value2 = randint(valueLower, valueUpper), randint(valueLower, valueUpper)
+                    answer = value1 * value2
             elif level.lower() == 'medium':
                 while answer > 3600:
-                    answer = value1 * value2
                     value1, value2 = randint(valueLower, valueUpper), randint(valueLower, valueUpper)
+                    answer = value1 * value2
         case '/':
             validAnswerDecimal = ()
             if level.lower() == 'easy':
@@ -144,6 +149,10 @@ def difficulty(level):
                     break
 
                 value1, value2 = randint(valueLower, valueUpper), randint(valueLower, valueUpper)
+        case '2^':
+            value2 //= 4
+            answer = round(2 ** value2, 2)
+            answerType = 2
         case '^-1':
             while value1 == 0:
                 value1 = randint(valueLower, valueUpper)
@@ -186,36 +195,112 @@ def difficulty(level):
             value2 = abs(value2)
             answer = round(math.log(value2), 2)
             answerType = 2
-        case 'sin':
-            answer = round(math.sin(math.radians(value2)), 2)
-            answerType = 2
-        case 'cos':
-            answer = round(math.cos(math.radians(value2)), 2)
-            answerType = 2
-        case 'tan':
-            while value2 % 180 == 90:
-                value2 = randint(valueLower, valueUpper)
+        case 'trigHard' | 'trigExtreme':
+            if operator[4:] == 'Hard':
+                operator = choice(trigList)
+            else:
+                operator = choice(trigList)
 
-            answer = round(math.tan(math.radians(value2)), 2)
-            answerType = 2
-        case 'cot':
-            while value2 % 180 == 0:
-                value2 = randint(valueLower, valueUpper)
+            match operator:
+                case 'sin':
+                    answer = round(math.sin(math.radians(value2)), 2)
+                    answerType = 2
+                case 'cos':
+                    answer = round(math.cos(math.radians(value2)), 2)
+                    answerType = 2
+                case 'tan':
+                    while value2 % 180 == 90:
+                        value2 = randint(valueLower, valueUpper)
 
-            answer = round(math.cos(math.radians(value2)) / math.sin(math.radians(value2)), 2)
-            answerType = 2
-        case 'sec':
-            while value2 % 180 == 90:
-                value2 = randint(valueLower, valueUpper)
+                    answer = round(math.tan(math.radians(value2)), 2)
+                    answerType = 2
+                case 'cot':
+                    while value2 % 180 == 0:
+                        value2 = randint(valueLower, valueUpper)
 
-            answer = round(1 / math.cos(math.radians(value2)), 2)
-            answerType = 2
-        case 'csc':
-            while value2 % 180 == 0:
-                value2 = randint(valueLower, valueUpper)
+                    answer = round(1 / math.tan(math.radians(value2)), 2)
+                    answerType = 2
+                case 'sec':
+                    while value2 % 180 == 90:
+                        value2 = randint(valueLower, valueUpper)
 
-            answer = round(1 / math.sin(math.radians(value2)), 2)
-            answerType = 2
+                    answer = round(1 / math.cos(math.radians(value2)), 2)
+                    answerType = 2
+                case 'csc':
+                    while value2 % 180 == 0:
+                        value2 = randint(valueLower, valueUpper)
+
+                    answer = round(1 / math.sin(math.radians(value2)), 2)
+                    answerType = 2
+                case 'arcsin':
+                    value2 = round(uniform(-1.0, 1.0), 2)
+                    answer = round(math.asin(value2), 2)
+                    answerType = 2
+                case 'arccos':
+                    value2 = round(uniform(-1.0, 1.0), 2)
+                    answer = round(math.acos(value2), 2)
+                    answerType = 2
+                case 'arctan':
+                    answer = round(math.atan(value2), 2)
+                    answerType = 2
+                case 'arccot':
+                    answer = round(math.atan2(1, value2), 2)
+                    answerType = 2
+                case 'arcsec':
+                    value2 = randint(1, max(abs(valueLower), abs(valueUpper)))
+                    answer = round(math.acos(1 / value2), 2)
+                    answerType = 2
+                case 'arccsc':
+                    value2 = randint(1, max(abs(valueLower), abs(valueUpper)))
+                    answer = round(math.asin(1 / value2), 2)
+                    answerType = 2
+                case 'sinh':
+                    answer = round(math.sinh(value2), 2)
+                    answerType = 2
+                case 'cosh':
+                    answer = round(math.cosh(value2), 2)
+                    answerType = 2
+                case 'tanh':
+                    answer = round(math.tanh(value2), 2)
+                    answerType = 2
+                case 'coth':
+                    while value2 == 0:
+                        value2 = randint(valueLower, valueUpper)
+
+                    answer = round(1 / math.tanh(value2), 2)
+                    answerType = 2
+                case 'sech':
+                    answer = round(1 / math.cosh(value2), 2)
+                    answerType = 2
+                case 'csch':
+                    while value2 == 0:
+                        value2 = randint(valueLower, valueUpper)
+
+                    answer = round(1 / math.sinh(value2), 2)
+                    answerType = 2
+                case 'arcsinh':
+                    answer = round(math.asinh(value2), 2)
+                    answerType = 2
+                case 'arccosh':
+                    value2 = randint(1, max(abs(valueLower), abs(valueUpper)))
+                    answer = round(math.acosh(value2), 2)
+                    answerType = 2
+                case 'arctanh':
+                    value2 = round(uniform(-0.99, 0.99), 2)
+                    answer = round(math.atanh(value2), 2)
+                    answerType = 2
+                case 'arccoth':
+                    value2 = randint(2, max(abs(valueLower), abs(valueUpper)))
+                    answer = round(math.atanh(1 / value2), 2)
+                    answerType = 2
+                case 'arcsech':
+                    value2 = round(uniform(0.01, 1.0), 2)
+                    answer = round(math.acosh(1 / value2), 2)
+                    answerType = 2
+                case 'arccsch':
+                    value2 = randint(1, max(abs(valueLower), abs(valueUpper)))
+                    answer = round(math.asinh(1 / value2), 2)
+                    answerType = 2
         case 'abs':
             answer = abs(value2)
             operatorUnique = '||'
