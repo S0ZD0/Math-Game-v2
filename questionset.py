@@ -19,14 +19,14 @@ def difficulty(level):
         valueLower, valueUpper = -75, 75
     elif level.lower() == 'hard':
         difficultyMultiplier = 1.5
-        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%', 'log',
+        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%', 'log', 'log2',
                         'trigHard', 'trigHard', 'trigHard', 'abs', 'floor', 'ceil']
         trigList = ['sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan']
         valueLower, valueUpper = -100, 100
     elif level.lower() == 'extreme':
         difficultyMultiplier = 2
-        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%',
-                        'log', 'ln', 'trigExtreme', 'trigExtreme', 'trigExtreme', 'trigExtreme',
+        operatorList = ['+', '-', '*', '/', '2^', '^-1', '^(1/3)', '^(1/2)', '^2', '^3', '!', '%', 'log', 'log2', 'ln',
+                        'trigExtreme', 'trigExtreme', 'trigExtreme', 'trigExtreme', 'trigExtreme', 'trigExtreme',
                         'abs','floor', 'ceil', 'Γ', 'e', 'e^']
         trigList = ['sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan',
                     'cot', 'sec', 'csc', 'arccot', 'arcsec', 'arccsc',
@@ -41,8 +41,6 @@ def difficulty(level):
         raise SystemExit
     elif level.lower() == 'test':
         raise NotImplementedError('difficulty \'test\' is featureless.')
-    else:
-        raise NotImplementedError(f'\'{level}\' is an invalid difficulty.')
 
     answerType, randomHex, x = 0, 0, 0
     value1 = randint(valueLower, valueUpper)
@@ -190,6 +188,10 @@ def difficulty(level):
         case 'log':
             value2 = abs(value2)
             answer = round(math.log10(value2), 2)
+            answerType = 2
+        case 'log2':
+            value2 = abs(value2)
+            answer = round(math.log2(value2), 2)
             answerType = 2
         case 'ln':
             value2 = abs(value2)
