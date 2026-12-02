@@ -199,6 +199,12 @@ def mathGame(shop):
         if userLevel.lower() == 'end':
             break
 
+        if userLevel.lower() not in ('test', 'simple', 'easy', 'medium', 'hard', 'extreme'):
+            print(f'\'{userLevel}\' is an invalid difficulty.')
+            sleep(3)
+            clear()
+            continue
+
         totalQuestions = int(input('How many questions would you like?    '))
 
         print('Answers with decimals will round to 2dp.')
