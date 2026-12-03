@@ -59,7 +59,6 @@ def loadUserData(username):
 
         connection.commit()
 
-
 def saveUserData(shop):
     with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
         connection.execute(
