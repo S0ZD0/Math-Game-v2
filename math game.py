@@ -272,7 +272,7 @@ def mathGame(shop):
                         print('That item does not exist. Check the inventory for available items.')
                         clearQuestionMessage()
                         continue
-                    if good == 'x2 points' and doubleNextPoints:
+                    if  (good == 'x2 points' and doubleNextPoints) or (good == 'x2 points' and doubleRoundPoints):
                         print('Double points is already active for your next correct answer.')
                         clearQuestionMessage()
                         continue
