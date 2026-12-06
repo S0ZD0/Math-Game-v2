@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 DATABASE_PATH = Path(__file__).with_name('mathGameDatabase.db')
-playerId, points, gamesPlayed, gamesPlayedEarly, userInventory = None, 0, 0, 0, {}
+playerId, points, bonusUnlock, gamesPlayed, gamesPlayedEarly, userInventory = None, 0, False, 0, 0, {}
 
 def loadUserData(username):
-    global playerId, points, gamesPlayed, gamesPlayedEarly, userInventory
+    global playerId, points, bonusUnlock, gamesPlayed, gamesPlayedEarly, userInventory
 
     with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
         cursor = connection.cursor()
@@ -21,7 +21,8 @@ def loadUserData(username):
                        points INTEGER,
                        inventory TEXT,
                        games_played INTEGER NOT NULL DEFAULT 0,
-                       games_played_early INTEGER NOT NULL DEFAULT 0)
+                       games_played_early INTEGER NOT NULL DEFAULT 0,
+                       bonus_unlock BOOLEAN NOT NULL DEFAULT FALSE)
                        ''')
 
         columns = {column[1] for column in cursor.execute('PRAGMA table_info(user)')}
@@ -29,9 +30,10 @@ def loadUserData(username):
             cursor.execute('ALTER TABLE user ADD COLUMN games_played INTEGER NOT NULL DEFAULT 0')
         if 'games_played_early' not in columns:
             cursor.execute('ALTER TABLE user ADD COLUMN games_played_early INTEGER NOT NULL DEFAULT 0')
-
+        if 'bonus_unlock' not in cloumns:
+            cursor.execute('ALTER TABLE user ADD COLUMN bonus_unlock BOOLEAN NOT NULL DEFAULT FALSE')
         cursor.execute(
-            'SELECT rowid, points, inventory, games_played, games_played_early FROM user '
+            'SELECT rowid, points, bonus_unlock, inventory, games_played, games_played_early FROM user '
             'WHERE name COLLATE NOCASE = ? ORDER BY rowid LIMIT 1',
             (username,)
         )
@@ -39,17 +41,18 @@ def loadUserData(username):
 
         if savedData is None:
             cursor.execute(
-                'INSERT INTO user(name, points, inventory, games_played, games_played_early) '
-                'VALUES (?, ?, ?, ?, ?)',
-                (username, 0, '{}', 0, 0)
+                'INSERT INTO user(name, points, bonus_unlock, inventory, games_played, games_played_early) '
+                'VALUES (?, ?, ?, ?, ?, ?)',
+                (username, 0, False, '{}', 0, 0)
             )
             playerId = cursor.lastrowid
-            points, gamesPlayed, gamesPlayedEarly, userInventory = 0, 0, 0, {}
+            points, bonusUnlock gamesPlayed, gamesPlayedEarly, userInventory = 0, False, 0, 0, {}
         else:
-            playerId, points, inventoryData, gamesPlayed, gamesPlayedEarly = savedData
+            playerId, points, bonusColumn, inventoryData, gamesPlayed, gamesPlayedEarly = savedData
             points = points or 0
             gamesPlayed = gamesPlayed or 0
             gamesPlayedEarly = gamesPlayedEarly or 0
+            bonusUnlock = bool(bonusColumn)
             try:
                 userInventory = json.loads(inventoryData or '{}')
             except (TypeError, json.JSONDecodeError):
@@ -62,8 +65,8 @@ def loadUserData(username):
 def saveUserData(shop):
     with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
         connection.execute(
-            'UPDATE user SET points = ?, inventory = ?, games_played = ?, games_played_early = ? WHERE rowid = ?',
-            (points, json.dumps(shop.userInventory), gamesPlayed, gamesPlayedEarly, playerId)
+            'UPDATE user SET points = ?, bonus_unlock = ?, inventory = ?, games_played = ?, games_played_early = ? WHERE rowid = ?',
+            (points, bonusUnlock, json.dumps(shop.userInventory), gamesPlayed, gamesPlayedEarly, playerId)
         )
 
 def clear():
@@ -76,12 +79,14 @@ class mathShop:
         self.userPoints = points
 
         self.shopShelves = [
-            {'good': 'x2 points', 'stock': randint(1, 12), 'price': 1875},
+            {'good': 'x2 points', 'stock': randint(4, 28), 'price': 1875},
             {'good': 're-roll', 'stock': randint(1, 12), 'price': 2050},
             {'good': 'skip', 'stock': randint(1, 12), 'price': 3300},
-            {'good': 'end round', 'stock': randint(1, 12), 'price': 7500}
+            {'good': 'end round', 'stock': randint(1, 12), 'price': 7500},
+            {'good': 'full round x2 points', 'stock': randint(1,12), 'price': 11100},
+            {'good': 'unlock bonus round','stock': 1, 'price': 15555}
         ]
-        self.userInventory = {item['good']: 0 for item in self.shopShelves}
+        self.userInventory = {item['good']: 0 for item in self.shopShelves if  item['good'] != 'unlock bonus round'}
         for good, quantity in (inventory or {}).items():
             if good in self.userInventory:
                 try:
@@ -109,7 +114,7 @@ class mathShop:
             self.buyGood(selection)
 
     def buyGood(self, selection):
-        global points
+        global points, bonusUnlock
 
         selectionText = str(selection).strip().lower()
 
@@ -127,7 +132,9 @@ class mathShop:
             return
 
         item = self.shopShelves[index]
-        if item['stock'] <= 0:
+        if item['good'] == 'unlock bonus round' and bonusUnlock:
+            print('You already own the bonus round.')
+        elif item['stock'] <= 0:
             print(f'Sorry, \'{item['good']}\' is out of stock.')
         elif points < item['price']:
             print(f'Not enough points. You have {points:,}, need {item['price']:,}.')
@@ -136,8 +143,11 @@ class mathShop:
             self.userPoints = points
             item['stock'] -= 1
             print(f'{item['good']} bought. Remaining points: {points:,}')
-            self.userInventory[item['good']] += 1
-
+            if item['good'] in (5, 'unlock bonus round'):
+                bonusUnlock = True
+            else:
+                self.userInventory[item['good']] += 1
+            saveUserData(self)
         sleep(2)
 
     def showInventory(self):
@@ -158,10 +168,17 @@ class mathShop:
 def mathGame(shop):
     global points, gamesPlayed, gamesPlayedEarly
     userLevel, difficultyMultiplier = '', 0
-    doubleNextPoints = False
+    doubleNextPoints, doubleRoundPoints = False, False
 
     while userLevel.lower() != 'end':
         correctQuestions = 0
+
+        match bonusUnlock:
+            case False:
+                bonusText = f'complete {gamesPlayed:,} / 3 game(s) to unlock'
+            case True:
+                bonusText = 'round bought'
+        
         difficultyNames = [
             '[X] test',
             '[O] simple',
@@ -169,7 +186,7 @@ def mathGame(shop):
             '[O] medium',
             '[O] hard',
             '[O] extreme',
-            f'[O] bonus -> complete {gamesPlayed:,} / 1 game(s) to unlock',
+            f'[O] bonus -> {bonusText},
             '[&] shop',
             '[#] end'
         ]
@@ -189,7 +206,7 @@ def mathGame(shop):
             continue
 
         if userLevel.lower() == 'bonus':
-            if gamesPlayed < 1:
+            if not (gamesPlayed >= 3 or bonusUnlock):
                 print('\033[1;3mNot enough games played.\033[0m')
                 sleep(3)
                 clear()
@@ -259,6 +276,10 @@ def mathGame(shop):
                         print('Double points is already active for your next correct answer.')
                         clearQuestionMessage()
                         continue
+                    if (good == 'full round x2 points' and doubleNextPoints) or (good == 'full round x2 points' and doubleRoundPoints):
+                        print('Double points is already active for your current round.')
+                        clearQuestionMessage()
+                        continue
                     if not shop.useGood(good):
                         print(f'You do not have \'{good}\'.')
                         clearQuestionMessage()
@@ -280,6 +301,11 @@ def mathGame(shop):
                     if good == 'x2 points':
                         doubleNextPoints = True
                         print('Your next correct answer will earn double points.')
+                        clearQuestionMessage()
+                        continue
+                    if good == 'full round x2 points':
+                        doubleRoundPoints = True
+                        print('Your current round will earn double points.')
                         clearQuestionMessage()
                         continue
 
@@ -328,6 +354,7 @@ def mathGame(shop):
         gamesPlayedEarly += 1 if roundMessage == 'round ended early!' else 0
         gamesPlayed += 1 if roundMessage == 'question set complete!' else 0
         saveUserData(shop)
+        doubleRoundPoints = False
 
         print(f'\033[1mpoints:\033[0m {points:,}\n\033[3m{roundMessage}\033[0m')
         sleep(2)
