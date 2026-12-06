@@ -213,48 +213,48 @@ def difficulty(level):
                 case 'tan':
                     while value2 % 180 == 90:
                         value2 = randint(valueLower, valueUpper)
-
+                    
                     answer = round(math.tan(math.radians(value2)), 2)
                     answerType = 2
                 case 'cot':
                     while value2 % 180 == 0:
                         value2 = randint(valueLower, valueUpper)
-
+                    
                     answer = round(1 / math.tan(math.radians(value2)), 2)
                     answerType = 2
                 case 'sec':
                     while value2 % 180 == 90:
                         value2 = randint(valueLower, valueUpper)
-
+                    
                     answer = round(1 / math.cos(math.radians(value2)), 2)
                     answerType = 2
                 case 'csc':
                     while value2 % 180 == 0:
                         value2 = randint(valueLower, valueUpper)
-
+                    
                     answer = round(1 / math.sin(math.radians(value2)), 2)
                     answerType = 2
                 case 'arcsin':
                     value2 = round(uniform(-1.0, 1.0), 2)
-                    answer = round(math.asin(value2), 2)
+                    answer = round(math.degrees(math.asin(value2)), 2)
                     answerType = 2
                 case 'arccos':
                     value2 = round(uniform(-1.0, 1.0), 2)
-                    answer = round(math.acos(value2), 2)
+                    answer = round(math.degrees(math.acos(value2)), 2)
                     answerType = 2
                 case 'arctan':
-                    answer = round(math.atan(value2), 2)
+                    answer = round(math.degrees(math.atan(value2)), 2)
                     answerType = 2
                 case 'arccot':
-                    answer = round(math.atan2(1, value2), 2)
+                    answer = round(math.degrees(math.atan2(1, value2)), 2)
                     answerType = 2
                 case 'arcsec':
                     value2 = randint(1, max(abs(valueLower), abs(valueUpper)))
-                    answer = round(math.acos(1 / value2), 2)
+                    answer = round(math.degrees(math.acos(1 / value2)), 2)
                     answerType = 2
                 case 'arccsc':
                     value2 = randint(1, max(abs(valueLower), abs(valueUpper)))
-                    answer = round(math.asin(1 / value2), 2)
+                    answer = round(math.degrees(math.asin(1 / value2)), 2)
                     answerType = 2
                 case 'sinh':
                     answer = round(math.sinh(value2), 2)
@@ -268,7 +268,7 @@ def difficulty(level):
                 case 'coth':
                     while value2 == 0:
                         value2 = randint(valueLower, valueUpper)
-
+                    
                     answer = round(1 / math.tanh(value2), 2)
                     answerType = 2
                 case 'sech':
@@ -277,7 +277,7 @@ def difficulty(level):
                 case 'csch':
                     while value2 == 0:
                         value2 = randint(valueLower, valueUpper)
-
+                    
                     answer = round(1 / math.sinh(value2), 2)
                     answerType = 2
                 case 'arcsinh':
