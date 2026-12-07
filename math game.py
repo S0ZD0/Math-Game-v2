@@ -30,7 +30,7 @@ def loadUserData(username):
             cursor.execute('ALTER TABLE user ADD COLUMN games_played INTEGER NOT NULL DEFAULT 0')
         if 'games_played_early' not in columns:
             cursor.execute('ALTER TABLE user ADD COLUMN games_played_early INTEGER NOT NULL DEFAULT 0')
-        if 'bonus_unlock' not in cloumns:
+        if 'bonus_unlock' not in columns:
             cursor.execute('ALTER TABLE user ADD COLUMN bonus_unlock BOOLEAN NOT NULL DEFAULT FALSE')
         cursor.execute(
             'SELECT rowid, points, bonus_unlock, inventory, games_played, games_played_early FROM user '
@@ -46,7 +46,7 @@ def loadUserData(username):
                 (username, 0, False, '{}', 0, 0)
             )
             playerId = cursor.lastrowid
-            points, bonusUnlock gamesPlayed, gamesPlayedEarly, userInventory = 0, False, 0, 0, {}
+            points, bonusUnlock, gamesPlayed, gamesPlayedEarly, userInventory = 0, False, 0, 0, {}
         else:
             playerId, points, bonusColumn, inventoryData, gamesPlayed, gamesPlayedEarly = savedData
             points = points or 0
@@ -186,7 +186,7 @@ def mathGame(shop):
             '[O] medium',
             '[O] hard',
             '[O] extreme',
-            f'[O] bonus -> {bonusText},
+            f'[O] bonus -> {bonusText}',
             '[&] shop',
             '[#] end'
         ]
