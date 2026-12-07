@@ -116,8 +116,12 @@ def difficulty(level):
 
     match operator:
         case '+':
+            if level.lower() in ('hard', 'extreme'):
+                value1, value2 = round(uniform(valueLower, valueUpper), 2), round(uniform(valueLower, valueUpper), 2)
             answer = value1 + value2
         case '-':
+            if level.lower() in ('hard', 'extreme'):
+                value1, value2 = round(uniform(valueLower, valueUpper), 2), round(uniform(valueLower, valueUpper), 2)
             answer = value1 - value2
         case '*':
             answer = value1 * value2
